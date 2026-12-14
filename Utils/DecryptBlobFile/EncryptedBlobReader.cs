@@ -50,7 +50,8 @@ namespace AzureCognitiveSearch.PowerSkills.Utils.DecryptBlobFile
             }
 
             var target = new BlobUriBuilder(blobUri, trimBlobNameSlashes: false);
-            if (target.BlobContainerName != container.Name || string.IsNullOrEmpty(target.BlobName))
+            if (target.BlobContainerName != container.Name || string.IsNullOrEmpty(target.BlobName)
+                || target.BlobName.Split('/').Any(segment => segment is "." or ".."))
             {
                 throw new ArgumentException("Supply a blob URL in the configured container.");
             }

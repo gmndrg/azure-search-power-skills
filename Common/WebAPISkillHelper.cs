@@ -46,8 +46,9 @@ namespace AzureCognitiveSearch.PowerSkills.Common
             }
             try
             {
-                return JsonConvert.DeserializeObject<WebApiSkillRequest>(jsonRequest,
+                var records = JsonConvert.DeserializeObject<WebApiSkillRequest>(jsonRequest,
                     new JsonSerializerSettings { DateParseHandling = DateParseHandling.None })?.Values;
+                return records?.Exists(record => record == null) == true ? null : records;
             }
             catch (JsonException)
             {

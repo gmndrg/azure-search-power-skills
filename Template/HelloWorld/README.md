@@ -38,7 +38,7 @@ The isolated worker's Application Insights provider defaults to `Warning`. This 
 
 Keep `builder.Services.AddSkillHttpJson()` after `ConfigureFunctionsWebApplication()` in `Program.cs`. This registers Newtonsoft.Json for ASP.NET Core `IActionResult` responses so nested `JObject` and `JArray` values in skill output keep their JSON shape. The Functions worker serializer doesn't control these responses.
 
-Use `WebApiSkillHelpers.GetRequestRecordsAsync` to read request bodies. It returns `null` for malformed JSON, an empty body, or an explicitly null `values` array. Keep the invalid-request check in the function so it can log the failure and return HTTP 400.
+Use `WebApiSkillHelpers.GetRequestRecordsAsync` to read request bodies. It returns `null` for malformed JSON, an empty body, or a `values` array that is explicitly null or contains a null record. Keep the invalid-request check in the function so it can log the failure and return HTTP 400 without processing any records.
 
 ## Run locally
 

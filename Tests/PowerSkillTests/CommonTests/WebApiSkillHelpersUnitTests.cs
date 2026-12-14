@@ -14,6 +14,8 @@ namespace AzureCognitiveSearch.PowerSkills.Tests.CommonTests
         [DataRow("{ not json")]
         [DataRow("""{"values":{}}""")]
         [DataRow("""{"values":null}""")]
+        [DataRow("""{"values":[null]}""")]
+        [DataRow("""{"values":[{"recordId":"1"},null]}""")]
         public async Task InvalidRequestReturnsNull(string body)
         {
             Assert.IsNull(await WebApiSkillHelpers.GetRequestRecordsAsync(Helpers.CreateRequest(body)));

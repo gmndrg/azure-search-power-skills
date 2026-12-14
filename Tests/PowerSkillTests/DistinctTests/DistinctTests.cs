@@ -32,6 +32,20 @@ namespace AzureCognitiveSearch.PowerSkills.Tests.DistinctTests
         public void NormalizeLowersCaseRemovesPunctuationAndSpaces(string word, string expectedNormalized)
             => Assert.AreEqual(expectedNormalized.Normalize(), Thesaurus.Normalize(word));
 
+        [TestMethod]
+        public async Task FunctionAcceptsTimestampShapedWordsAsStrings()
+        {
+            var skill = new DistinctSkill(new Thesaurus(Array.Empty<string[]>()), NullLogger<DistinctSkill>.Instance);
+            var result = await Helpers.QueryFunction(
+                """{"values":[{"recordId":"1","data":{"words":["2026-01-01T00:00:00Z","Contoso","2026-01-01T00:00:00Z"]}}]}""",
+                skill.RunDistinct);
+
+            var record = result.Values.Single();
+            Assert.HasCount(0, record.Errors);
+            CollectionAssert.AreEqual(new[] { "2026-01-01T00:00:00Z", "Contoso" },
+                ((IEnumerable<string>)record.Data["distinct"]).ToArray());
+        }
+
         private static readonly string[][] _synonyms
             = new[]
             {

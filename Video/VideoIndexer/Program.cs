@@ -4,6 +4,7 @@
 using Azure.Core;
 using Azure.Identity;
 using AzureCognitiveSearch.PowerSkills.Video.VideoIndexer;
+using AzureCognitiveSearch.PowerSkills.Common;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.ApplicationInsights.Extensibility;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Hosting;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 builder.ConfigureFunctionsWebApplication();
+builder.Services.AddSkillHttpJson();
 
 builder.Services
     .AddApplicationInsightsTelemetryWorkerService()

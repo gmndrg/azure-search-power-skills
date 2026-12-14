@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 
 namespace AzureCognitiveSearch.PowerSkills.Text.TextAnalyticsForHealth
 {
@@ -24,15 +23,7 @@ namespace AzureCognitiveSearch.PowerSkills.Text.TextAnalyticsForHealth
         public async Task<IActionResult> Run(
             [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
         {
-            IEnumerable<WebApiRequestRecord>? records;
-            try
-            {
-                records = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
-            }
-            catch (JsonException)
-            {
-                records = null;
-            }
+            var records = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
             if (records == null || records.Any(record => record == null))
             {
                 logger.LogWarning("Invalid request record array.");

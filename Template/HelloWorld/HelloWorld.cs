@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 
 namespace AzureCognitiveSearch.PowerSkills.Template.HelloWorld
 {
@@ -20,15 +19,7 @@ namespace AzureCognitiveSearch.PowerSkills.Template.HelloWorld
         {
             logger.LogInformation("Hello World Custom Skill: C# HTTP trigger function processed a request.");
 
-            IEnumerable<WebApiRequestRecord>? requestRecords;
-            try
-            {
-                requestRecords = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
-            }
-            catch (JsonException)
-            {
-                requestRecords = null;
-            }
+            var requestRecords = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
             if (requestRecords == null || requestRecords.Any(record => record == null))
             {
                 logger.LogWarning("Invalid request record array.");

@@ -20,15 +20,7 @@ namespace AzureCognitiveSearch.PowerSkills.Video.VideoIndexer
         public async Task<IActionResult> RunVideoIndexer(
             [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
         {
-            IEnumerable<WebApiRequestRecord>? records;
-            try
-            {
-                records = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
-            }
-            catch (Newtonsoft.Json.JsonException)
-            {
-                records = null;
-            }
+            var records = await WebApiSkillHelpers.GetRequestRecordsAsync(req);
             if (records == null || records.Any(record => record == null))
             {
                 logger.LogWarning("Invalid request record array.");

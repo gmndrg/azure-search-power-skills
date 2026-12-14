@@ -53,12 +53,24 @@ namespace AzureCognitiveSearch.PowerSkills.Video.VideoIndexer
                     }
 
                     var videoId = await videoIndexer.UploadVideoAsync(readUrl, videoName, videoUrl, callbackToken, req.HttpContext.RequestAborted);
+                    output.Data["videoId"] = videoId;
+                    logger.LogInformation("Submitted video for indexing. Video Indexer ID: {VideoId}", videoId);
                     if (tokenHash is not null)
                     {
-                        await blobStore.AssociateVideoIdAsync(tokenHash, videoId, req.HttpContext.RequestAborted);
+                        try
+                        {
+                            await blobStore.AssociateVideoIdAsync(tokenHash, videoId, req.HttpContext.RequestAborted);
+                        }
+                        catch (Exception error) when (error is RequestFailedException or AuthenticationFailedException)
+                        {
+                            // The callback can validate the accepted video against the registered source URL.
+                            logger.LogWarning("Couldn't save the callback association for submitted Video Indexer ID {VideoId}.", videoId);
+                            output.Warnings.Add(new WebApiErrorWarningContract
+                            {
+                                Message = "The video was submitted, but its Video Indexer ID couldn't be saved with the callback registration."
+                            });
+                        }
                     }
-                    logger.LogInformation("Submitted video for indexing. Video Indexer ID: {VideoId}", videoId);
-                    output.Data["videoId"] = videoId;
                 }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException)
                 {
@@ -74,7 +86,7 @@ namespace AzureCognitiveSearch.PowerSkills.Video.VideoIndexer
                     logger.LogWarning("Blob Storage request failed: status {Status}, error code {ErrorCode}.", error.Status, error.ErrorCode);
                     output.Errors.Add(new WebApiErrorWarningContract
                     {
-                        Message = $"Couldn't create a read URL for the video (status {error.Status}, error code {error.ErrorCode}). Check the identity's Blob Storage role assignments."
+                        Message = $"A Blob Storage request failed (status {error.Status}, error code {error.ErrorCode}). Check the identity's role assignments on the video storage account and the callback state container."
                     });
                 }
                 catch (AuthenticationFailedException)

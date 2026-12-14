@@ -32,6 +32,14 @@ The deployment template doesn't use keys or connection strings for the function 
 - Application Insights has local authentication disabled. The identity has the **Monitoring Metrics Publisher** role and sends telemetry with Microsoft Entra ID (`APPLICATIONINSIGHTS_AUTHENTICATION_STRING=Authorization=AAD`).
 - Basic authentication for FTP and SCM publishing is disabled.
 
+The isolated worker's Application Insights provider defaults to `Warning`. This sample enables `Information` for the HelloWorld logger only, so its request log is visible without lowering the filter for other categories. The worker's filter is separate from the host's `host.json` settings.
+
+## Use this template for another skill
+
+Keep `builder.Services.AddSkillHttpJson()` after `ConfigureFunctionsWebApplication()` in `Program.cs`. This registers Newtonsoft.Json for ASP.NET Core `IActionResult` responses so nested `JObject` and `JArray` values in skill output keep their JSON shape. The Functions worker serializer doesn't control these responses.
+
+Use `WebApiSkillHelpers.GetRequestRecordsAsync` to read request bodies. It returns `null` for malformed JSON, an empty body, or an explicitly null `values` array. Keep the invalid-request check in the function so it can log the failure and return HTTP 400.
+
 ## Run locally
 
 Start Azurite, and then run the function from this folder:

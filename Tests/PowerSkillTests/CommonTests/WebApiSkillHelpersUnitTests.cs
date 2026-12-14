@@ -3,12 +3,33 @@
 
 using AzureCognitiveSearch.PowerSkills.Common;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Newtonsoft.Json.Linq;
 
 namespace AzureCognitiveSearch.PowerSkills.Tests.CommonTests
 {
     [TestClass]
     public class WebApiSkillHelpersUnitTests
     {
+        [TestMethod]
+        [DataRow("{ not json")]
+        [DataRow("""{"values":{}}""")]
+        [DataRow("""{"values":null}""")]
+        public async Task InvalidRequestReturnsNull(string body)
+        {
+            Assert.IsNull(await WebApiSkillHelpers.GetRequestRecordsAsync(Helpers.CreateRequest(body)));
+        }
+
+        [TestMethod]
+        public async Task RequestParserPreservesTimestampShapedStrings()
+        {
+            var records = await WebApiSkillHelpers.GetRequestRecordsAsync(Helpers.CreateRequest(
+                """{"values":[{"recordId":"1","data":{"words":["2026-01-01T00:00:00Z"]}}]}"""));
+
+            var words = (JArray)records.Single().Data["words"];
+            Assert.AreEqual(JTokenType.String, words.Single().Type);
+            Assert.AreEqual("2026-01-01T00:00:00Z", words.Value<string>(0));
+        }
+
         [TestMethod]
         public void CanCombineNormalUriWithNormalSasToken()
         {
